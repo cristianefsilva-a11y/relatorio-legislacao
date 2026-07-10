@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Status Report - Demandas de Legislação</title>
+    <style>
+        :root {
+            --cyan: #00DBFF;
+            --dark-blue: #002233;
+            --purple: #A44DFF;
+            --mint: #00FFD4;
+            --lime: #D9FF65;
+            --orange: #FF8900;
+            --pink: #FF009E;
+            --bg-dark: #161616;
+            --white: #FFFFFF;
+            --surface: #1E1E1E;
+            --muted-gray: #8E8E93;
+            --border: #2C2C2E;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--white);
+            padding: 32px;
+        }
+
+        header {
+            margin-bottom: 32px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--white);
+        }
+
+        h1 span {
+            color: var(--cyan);
+        }
+
+        /* Big Numbers Row */
+        .bignumbers-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .bignumber-card {
+            flex: 1;
+            min-width: 200px;
+            background-color: var(--surface);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--cyan);
+        }
+
+        .bignumber-card.critical { border-top-color: var(--pink); }
+        .bignumber-card.warning { border-top-color: var(--orange); }
+
+        .bignumber-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted-gray);
+            font-weight: 700;
+        }
+
+        .bignumber-val {
+            font-size: 28px;
+            font-weight: 800;
+            margin-top: 6px;
+        }
+
+        /* Filter Controls */
+        .filters-section {
+            background-color: var(--surface);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-bottom: 32px;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-group label {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--muted-gray);
+            font-weight: 600;
+        }
+
+        .filter-group select {
+            background-color: var(--bg-dark);
+            color: var(--white);
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            min-width: 160px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .filter-group select:focus {
+            border-color: var(--cyan);
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .initiative-card {
+            background-color: var(--surface);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .initiative-card:hover {
+            transform: translateY(-2px);
+            border-color: #3A3A3C;
+        }
+
+        .card-top {
+            margin-bottom: 16px;
+        }
+
+        .card-badges {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .badge {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .badge-min { background-color: rgba(0, 219, 255, 0.15); color: var(--cyan); }
+        .badge-imp { background-color: rgba(164, 77, 255, 0.15); color: var(--purple); }
+        .badge-add { background-color: rgba(217, 255, 101, 0.15); color: var(--lime); }
+
+        .badge-alert { background-color: rgba(255, 0, 158, 0.15); color: var(--pink); }
+        .badge-warning { background-color: rgba(255, 137, 0, 0.15); color: var(--orange); }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--white);
+            line-height: 1.4;
+        }
+
+        .card-details {
+            border-top: 1px solid var(--border);
+            padding-top: 12px;
+            margin-bottom: 12px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .detail-label {
+            color: var(--muted-gray);
+        }
+
+        .detail-val {
+            color: #E5E5EA;
+            font-weight: 500;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border);
+            padding-top: 12px;
+            font-size: 12px;
+        }
+
+        .footer-hours {
+            font-weight: 700;
+            color: var(--mint);
+        }
+
+        .footer-status {
+            color: var(--white);
+            background-color: #2C2C2E;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Status report - <span>Demandas de Legislação</span></h1>
+    </header>
+
+    <!-- Big Numbers -->
+    <div class="bignumbers-row">
+        <div class="bignumber-card">
+            <div class="bignumber-label">Volume de Esforço</div>
+            <div class="bignumber-val" id="kpi-horas">28.350 h</div>
+        </div>
+        <div class="bignumber-card warning">
+            <div class="bignumber-label">Dependência do Fisco</div>
+            <div class="bignumber-val" id="kpi-fisco">6 Itens</div>
+        </div>
+        <div class="bignumber-card critical">
+            <div class="bignumber-label">Atrasados vs Obrigação</div>
+            <div class="bignumber-val" id="kpi-atrasados">1 Frente</div>
+        </div>
+        <div class="bignumber-card">
+            <div class="bignumber-label">Histórias no Jira</div>
+            <div class="bignumber-val" id="kpi-historias">630</div>
+        </div>
+    </div>
+
+    <!-- Filtros Dinâmicos -->
+    <div class="filters-section">
+        <div class="filter-group">
+            <label for="filter-escopo">Escopo</label>
+            <select id="filter-escopo" onchange="applyFilters()">
+                <option value="all">Todos</option>
+                <option value="Mínimo">Mínimo</option>
+                <option value="Importante">Importante</option>
+                <option value="Adicional">Adicional</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="filter-status">Status</label>
+            <select id="filter-status" onchange="applyFilters()">
+                <option value="all">Todos</option>
+                <option value="Em andamento">Em andamento</option>
+                <option value="Pronto para execução">Pronto para execução</option>
+                <option value="Backlog">Backlog</option>
+                <option value="Em estudo">Em estudo</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="filter-atrasado">Atrasado vs Obrigação</label>
+            <select id="filter-atrasado" onchange="applyFilters()">
+                <option value="all">Todos</option>
+                <option value="Sim">Sim</option>
+                <option value="Não">Não</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="filter-fisco">Depende do Fisco</label>
+            <select id="filter-fisco" onchange="applyFilters()">
+                <option value="all">Todos</option>
+                <option value="Sim">Sim</option>
+                <option value="Não">Não</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Cards Container -->
+    <div class="cards-grid" id="cards-container"></div>
+
+    <script>
+        // Dados injetados da planilha
+        const data = [{"escopo": "Mínimo", "item": "Emissão de DC-e", "dt_obrigacao": "2026-04-01", "dt_previsao": "2026-09-30", "status": "Em andamento", "horas": 1755, "historias": 39, "risco": "Crítico", "atrasado": "Sim", "dep_fisco": "Não", "incerteza": "Poucas dúvidas"}, {"escopo": "Mínimo", "item": "RT: NF-e/NFC-e - Nota Técnica 2025.002 v.1.40", "dt_obrigacao": "2026-08-03", "dt_previsao": "2026-07-29", "status": "Pronto para execução", "horas": 315, "historias": 7, "risco": "Crítico", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Claro e entendido"}, {"escopo": "Mínimo", "item": "RT: CT-e/CT-e OS - NT 2026.002 v1.00", "dt_obrigacao": "2026-08-30", "dt_previsao": "2026-08-12", "status": "Em andamento", "horas": 180, "historias": 4, "risco": "Crítico", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Claro e entendido"}, {"escopo": "Mínimo", "item": "RT: NF-e - Notas de Débito e Crédito", "dt_obrigacao": "2027-01-01", "dt_previsao": "2026-08-26", "status": "Em andamento", "horas": 270, "historias": 6, "risco": "Crítico", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Claro e entendido"}, {"escopo": "Mínimo", "item": "RT: NF-e Eventos", "dt_obrigacao": "2027-01-01", "dt_previsao": "2026-07-29", "status": "Em andamento", "horas": 225, "historias": 5, "risco": "Crítico", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Claro e entendido"}, {"escopo": "Mínimo", "item": "RT: NF-e ABI", "dt_obrigacao": "-", "dt_previsao": "2027-01-31", "status": "Backlog", "horas": 1575, "historias": 35, "risco": "Crítico", "atrasado": "Não", "dep_fisco": "Sim", "incerteza": "Obscuro"}, {"escopo": "Mínimo", "item": "RT: Serviço de Tributação", "dt_obrigacao": "-", "dt_previsao": "-", "status": "Backlog", "horas": 450, "historias": 10, "risco": "Crítico", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Poucas dúvidas"}, {"escopo": "Mínimo", "item": "RT: NFS-e - NT 009", "dt_obrigacao": "-", "dt_previsao": "2026-12-02", "status": "Em estudo", "horas": 1350, "historias": 30, "risco": "Crítico", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Algumas dúvidas"}, {"escopo": "Mínimo", "item": "RT: NF-e/NFC-e - Adequação à NT 2025.002 – Imposto Seletivo", "dt_obrigacao": "2027-01-01", "dt_previsao": "2026-11-04", "status": "Em estudo", "horas": 315, "historias": 7, "risco": "Crítico", "atrasado": "Não", "dep_fisco": "Sim", "incerteza": "Algumas dúvidas"}, {"escopo": "Mínimo", "item": "Obrig. Acess. 2027", "dt_obrigacao": "2027-01-01", "dt_previsao": "-", "status": "Backlog", "horas": 675, "historias": 15, "risco": "Crítico", "atrasado": "Não", "dep_fisco": "Sim", "incerteza": "Obscuro"}, {"escopo": "Mínimo", "item": "RT: Apuração Assistida", "dt_obrigacao": "2027-01-01", "dt_previsao": "-", "status": "Backlog", "horas": 2700, "historias": 60, "risco": "Crítico", "atrasado": "Não", "dep_fisco": "Sim", "incerteza": "Algumas dúvidas"}, {"escopo": "Mínimo", "item": "RT: Apuração Assistida - Notas de Ajuste (Débito e Crédito)", "dt_obrigacao": "-", "dt_previsao": "2026-12-05", "status": "Backlog", "horas": 225, "historias": 5, "risco": "Baixo", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Claro"}, {"escopo": "Mínimo", "item": "RT: Apuração IS", "dt_obrigacao": "2027-01-01", "dt_previsao": "-", "status": "Backlog", "horas": 675, "historias": 15, "risco": "Crítico", "atrasado": "Não", "dep_fisco": "Sim", "incerteza": "Obscuro"}, {"escopo": "Mínimo", "item": "FIN - Adequação integração Protheus", "dt_obrigacao": "2027-01-01", "dt_previsao": "-", "status": "Backlog", "horas": 180, "historias": 4, "risco": "Crítico", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Poucas dúvidas"}, {"escopo": "Mínimo", "item": "FIN - Ajustar valor Líquido", "dt_obrigacao": "2027-01-01", "dt_previsao": "-", "status": "Backlog", "horas": 135, "historias": 3, "risco": "Crítico", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Claro e entendido"}, {"escopo": "Mínimo", "item": "RT: Indicador de Doação - Doc-e", "dt_obrigacao": "2026-01-01", "dt_previsao": "-", "status": "Pronto para execução", "horas": 450, "historias": 10, "risco": "Médio", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Claro e entendido"}, {"escopo": "Mínimo", "item": "Alterações do DANFE", "dt_obrigacao": "-", "dt_previsao": "-", "status": "Backlog", "horas": 450, "historias": 10, "risco": "Crítico", "atrasado": "Não", "dep_fisco": "Sim", "incerteza": "Obscuro"}, {"escopo": "Adicional", "item": "DeRE - Declaração de Regimes Específicos", "dt_obrigacao": "2027-01-31", "dt_previsao": "-", "status": "Backlog", "horas": 2250, "historias": 50, "risco": "Alto", "atrasado": "Não", "dep_fisco": "Sim", "incerteza": "Obscuro"}, {"escopo": "Adicional", "item": "TIT - Informações de IBS", "dt_obrigacao": "2027-01-01", "dt_previsao": "-", "status": "Backlog", "horas": 675, "historias": 15, "risco": "Alto", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Poucas dúvidas"}, {"escopo": "Adicional", "item": "TIT - Informações de CBS", "dt_obrigacao": "2027-01-01", "dt_previsao": "-", "status": "Backlog", "horas": 675, "historias": 15, "risco": "Alto", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Poucas dúvidas"}, {"escopo": "Adicional", "item": "TIT - Informações IVA Consolidado", "dt_obrigacao": "2027-01-01", "dt_previsao": "-", "status": "Backlog", "horas": 675, "historias": 15, "risco": "Alto", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Poucas dúvidas"}, {"escopo": "Adicional", "item": "MOV - Cálculo de IVA na Cotação", "dt_obrigacao": "-", "dt_previsao": "-", "status": "Backlog", "horas": 450, "historias": 10, "risco": "Alto", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Algumas dúvidas"}, {"escopo": "Adicional", "item": "NFS-e Via - Nota Fiscal de Serviço Eletrônica de Exploração de Via", "dt_obrigacao": "2026-09-01", "dt_previsao": "-", "status": "Backlog", "horas": 1800, "historias": 40, "risco": "Médio", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Algumas dúvidas"}, {"escopo": "Adicional", "item": "EFD-Reinf - Distribuição de Lucros Trimestrais", "dt_obrigacao": "-", "dt_previsao": "-", "status": "Backlog", "horas": 675, "historias": 15, "risco": "Médio", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Algumas dúvidas"}, {"escopo": "Importante", "item": "RT: NF-e NT 2025.002 v1.50 - Monofásico e Combustíveis", "dt_obrigacao": "2027-01-01", "dt_previsao": "-", "status": "Backlog", "horas": 675, "historias": 15, "risco": "Importante", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Algumas dúvidas"}, {"escopo": "Importante", "item": "Operações com ZFM", "dt_obrigacao": "2027-01-01", "dt_previsao": "-", "status": "Backlog", "horas": 450, "historias": 10, "risco": "Importante", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Algumas dúvidas"}, {"escopo": "Importante", "item": "Operações feitas por Contribuintes Simples", "dt_obrigacao": "2027-01-01", "dt_previsao": "-", "status": "Backlog", "horas": 450, "historias": 10, "risco": "Importante", "atrasado": "Não", "dep_fisco": "Sim", "incerteza": "Obscuro"}, {"escopo": "Importante", "item": "Criação de Relatórios Fiscais/Gerenciais", "dt_obrigacao": "-", "dt_previsao": "-", "status": "Backlog", "horas": 450, "historias": 10, "risco": "Importante", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Algumas dúvidas"}, {"escopo": "Importante", "item": "BPe - Bilhete de Passagem Eletrônico (modelo 63)", "dt_obrigacao": "2017-01-01", "dt_previsao": "-", "status": "Backlog", "horas": 1800, "historias": 40, "risco": "Importante", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Algumas dúvidas"}, {"escopo": "Importante", "item": "BPeTM - Bilhete de Passagem Eletrônico Transporte Metropolitano (modelo 63 - Tipo BPe 4)", "dt_obrigacao": "2026-01-01", "dt_previsao": "-", "status": "Backlog", "horas": 1800, "historias": 40, "risco": "Importante", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Algumas dúvidas"}, {"escopo": "Importante", "item": "BPeTA - Bilhete de Passagem eletrônico Transporte Aéreo (modelo 63 - Tipo )", "dt_obrigacao": "-", "dt_previsao": "-", "status": "Backlog", "horas": 1800, "historias": 40, "risco": "Importante", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Algumas dúvidas"}, {"escopo": "Importante", "item": "NF3e - Nota Fiscal de Energia Elétrica Eletrônica (modelo 66)", "dt_obrigacao": "-", "dt_previsao": "-", "status": "Backlog", "horas": 1800, "historias": 40, "risco": "Importante", "atrasado": "Não", "dep_fisco": "Não", "incerteza": "Algumas dúvidas"}];
+
+        function renderCards(filteredData) {
+            const container = document.getElementById('cards-container');
+            container.innerHTML = '';
+
+            filteredData.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'initiative-card';
+
+                let escopoBadge = `<span class="badge badge-min">Mínimo</span>`;
+                if (item.escopo === 'Importante') escopoBadge = `<span class="badge badge-imp">Importante</span>`;
+                if (item.escopo === 'Adicional') escopoBadge = `<span class="badge badge-add">Adicional</span>`;
+
+                let alertBadges = '';
+                if (item.atrasado === 'Sim') alertBadges += `<span class="badge badge-alert">Atrasado ⚠️</span>`;
+                if (item.dep_fisco === 'Sim') alertBadges += `<span class="badge badge-warning">Fisco 🛑</span>`;
+
+                card.innerHTML = `
+                    <div class="card-top">
+                        <div class="card-badges">
+                            ${escopoBadge}
+                            ${alertBadges}
+                        </div>
+                        <div class="card-title">${item.item}</div>
+                    </div>
+                    <div>
+                        <div class="card-details">
+                            <div class="detail-row">
+                                <span class="detail-label">Início Obrigação:</span>
+                                <span class="detail-val">${item.dt_obrigacao}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Previsão Entrega:</span>
+                                <span class="detail-val">${item.dt_previsao}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Incerteza:</span>
+                                <span class="detail-val">${item.incerteza}</span>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <span class="footer-hours">${item.horas.toLocaleString('pt-BR')} h / ${item.historias} issues</span>
+                            <span class="footer-status">${item.status}</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            // Atualiza dinamicamente os KPIs baseados no filtro atual
+            const totalHrs = filteredData.reduce((acc, curr) => acc + curr.horas, 0);
+            const totalHist = filteredData.reduce((acc, curr) => acc + curr.historias, 0);
+            const totalAtr = filteredData.filter(d => d.atrasado === 'Sim').length;
+            const totalFis = filteredData.filter(d => d.dep_fisco === 'Sim').length;
+
+            document.getElementById('kpi-horas').innerText = totalHrs.toLocaleString('pt-BR') + ' h';
+            document.getElementById('kpi-historias').innerText = totalHist;
+            document.getElementById('kpi-atrasados').innerText = totalAtr + (totalAtr === 1 ? ' Frente' : ' Frentes');
+            document.getElementById('kpi-fisco').innerText = totalFis + (totalFis === 1 ? ' Item' : ' Itens');
+        }
+
+        function applyFilters() {
+            const escopoVal = document.getElementById('filter-escopo').value;
+            const statusVal = document.getElementById('filter-status').value;
+            const atrasadoVal = document.getElementById('filter-atrasado').value;
+            const fiscoVal = document.getElementById('filter-fisco').value;
+
+            const filtered = data.filter(item => {
+                if (escopoVal !== 'all' && item.escopo !== escopoVal) return false;
+                if (statusVal !== 'all' && item.status !== statusVal) return false;
+                if (atrasadoVal !== 'all' && item.atrasado !== atrasadoVal) return false;
+                if (fiscoVal !== 'all' && item.dep_fisco !== fiscoVal) return false;
+                return true;
+            });
+
+            renderCards(filtered);
+        }
+
+        // Inicializar o dashboard carregando todos os dados
+        renderCards(data);
+    </script>
+</body>
+</html>
